@@ -74,7 +74,7 @@ export const getUser = async (id) => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axiosInstance.get(
-      `${API_PATHS.AUTH.GET_USER}/${id}`,
+      `${API_PATHS.USER.GET_USER}/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -95,7 +95,7 @@ export const getAllUsers = async (pageNumber, pageSize) => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axiosInstance.get(
-      `${API_PATHS.AUTH.GET_ALL_USERS}?pageNumber=${pageNumber}&pageSize=${pageSize}`,
+      `${API_PATHS.USER.GET_ALL_USERS}?pageNumber=${pageNumber}&pageSize=${pageSize}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -116,7 +116,7 @@ export const updateUser = async (id, body) => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axiosInstance.put(
-      `${API_PATHS.AUTH.UPDATE_USER}/${id}`,
+      `${API_PATHS.USER.UPDATE_USER}/${id}`,
       body,
       {
         headers: {
@@ -142,7 +142,7 @@ export const deleteUser = async (id) => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axiosInstance.delete(
-      `${API_PATHS.AUTH.DELETE_USER}/${id}`,
+      `${API_PATHS.USER.DELETE_USER}/${id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,

@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   deleteUserThunk,
+  getAllUsersPaginatedThunk,
   getAllUsersThunk,
   getUserThunk,
   loginThunk,
@@ -14,7 +15,10 @@ const initialState = {
   error: null,
   token: localStorage.getItem("loginToken") || null,
   users: [],
+  totalUsers: [],
   totalRecords: 0,
+  isFetched: false,
+  isDashboardFetched: false,
 };
 
 const authSlice = createSlice({
@@ -30,6 +34,9 @@ const authSlice = createSlice({
     },
     resetUser: (state) => {
       state.user = null;
+    },
+    flagInvert: (state) => {
+      state.isFetched = false;
     },
   },
   extraReducers: (builder) => {
@@ -73,10 +80,28 @@ const authSlice = createSlice({
       .addCase(getAllUsersThunk.fulfilled, (state, action) => {
         state.loading = false;
         state.error = null;
-        state.users = action.payload.data || [];
+        state.totalUsers = action.payload.data || [];
         state.totalRecords = action.payload.totalRecords || 0;
+        state.isDashboardFetched = true;
       })
       .addCase(getAllUsersThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // Get All Users paginated of users component
+      .addCase(getAllUsersPaginatedThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getAllUsersPaginatedThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+        state.users = action.payload.data || [];
+        state.totalRecords = action.payload.totalRecords || 0;
+        state.isFetched = true;
+      })
+      .addCase(getAllUsersPaginatedThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
@@ -131,5 +156,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, resetUser } = authSlice.actions;
+export const { logout, resetUser, flagInvert } = authSlice.actions;
 export default authSlice.reducer;

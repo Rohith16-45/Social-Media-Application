@@ -2,27 +2,33 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   deleteUserThunk,
-  getAllUsersThunk,
+  getAllUsersPaginatedThunk,
 } from "../../features/user/authThunk";
 import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
 import Modal from "../../components/modal";
-
+import { flagInvert } from "../../features/user/userSlice";
 export default function AllUsers() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { users, loading, totalRecords } = useSelector((state) => state.user);
+
+  const { users, loading, totalRecords, isFetched, lastFetchParams } =
+    useSelector((state) => state.user);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const totalPages = Math.ceil(totalRecords / pageSize);
+  useEffect(() => {
+    if (!isFetched)
+      dispatch(getAllUsersPaginatedThunk({ pageNumber, pageSize }));
+  }, [dispatch, isFetched]);
 
   useEffect(() => {
-    dispatch(getAllUsersThunk({ pageNumber, pageSize }));
-  }, [dispatch, pageNumber, pageSize]);
-
+    if (isFetched && lastFetchParams == { pageNumber, pageSize })
+      dispatch(getAllUsersPaginatedThunk({ pageNumber, pageSize }));
+  }, [pageNumber, pageSize]);
   const handleUpdate = (id) => {
     navigate(`/user-update/${id}`);
   };
@@ -40,7 +46,7 @@ export default function AllUsers() {
   const confirmDelete = () => {
     if (userToDelete) {
       dispatch(deleteUserThunk(userToDelete.id)).then(() =>
-        dispatch(getAllUsersThunk({ pageNumber, pageSize }))
+        dispatch(getAllUsersPaginatedThunk({ pageNumber, pageSize }))
       );
       closeDeleteModal();
     }
@@ -150,7 +156,10 @@ export default function AllUsers() {
 
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setPageNumber((prev) => Math.max(1, prev - 1))}
+              onClick={() => (
+                setPageNumber((prev) => Math.max(1, prev - 1)),
+                dispatch(flagInvert())
+              )}
               disabled={pageNumber === 1}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
@@ -160,7 +169,9 @@ export default function AllUsers() {
               Page {pageNumber} of {totalPages}
             </span>
             <button
-              onClick={() => setPageNumber((prev) => prev + 1)}
+              onClick={() => (
+                setPageNumber((prev) => prev + 1), dispatch(flagInvert())
+              )}
               disabled={pageNumber === totalPages}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
