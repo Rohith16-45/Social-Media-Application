@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
-import { getAllUsers } from "../../services/userService";
+import { useEffect, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllUsersThunk } from "../../features/user/authThunk";
 import {
   Chart,
   CategoryScale,
@@ -26,20 +27,19 @@ Chart.register(
 );
 
 export default function Home() {
-  const [users, setUsers] = useState([]);
-  const [totalUsers, setTotalUsers] = useState(0);
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  const { totalUsers, totalRecords, isDashboardFetched } = useSelector(
+    (state) => state.user
+  );
+  const dispatch = useDispatch();
 
-  const fetchUsers = async () => {
-    const response = await getAllUsers(1, 1000);
-    setUsers(response.data);
-    setTotalUsers(response.totalRecords);
-  };
+  useEffect(() => {
+    if (!isDashboardFetched) {
+      dispatch(getAllUsersThunk(1, 1000));
+    }
+  }, [isDashboardFetched]);
 
   useEffect(() => {
     if (chartRef.current) {
@@ -51,7 +51,7 @@ export default function Home() {
         chartInstance.current.destroy();
       }
     };
-  }, [users]);
+  }, [totalUsers]);
 
   const createChart = () => {
     const monthNames = [
@@ -71,9 +71,9 @@ export default function Home() {
 
     let counts = Array(12).fill(0);
 
-    if (users.length > 0) {
+    if (totalUsers.length > 0) {
       const usersByMonth = {};
-      users.forEach((user) => {
+      totalUsers.forEach((user) => {
         const date = new Date(user.createAt);
         const year = date.getFullYear();
         if (year === 2025) {
@@ -97,7 +97,7 @@ export default function Home() {
         labels: monthNames,
         datasets: [
           {
-            label: "Users Created",
+            label: "totalUsers Created",
             data: counts,
             borderColor: "rgb(99, 102, 241)",
             backgroundColor: "rgba(99, 102, 241, 0.1)",
@@ -167,11 +167,13 @@ export default function Home() {
     });
   };
 
-  const verifiedUsers = users.filter((u) => u.isEmailVerified).length;
-  const pendingUsers = users.filter((u) => !u.isEmailVerified).length;
+  const verifiedUsers = totalUsers.filter((u) => u.isEmailVerified).length;
+  const pendingUsers = totalUsers.filter((u) => !u.isEmailVerified).length;
   const latestRegistration =
-    users.length > 0
-      ? new Date(users[users.length - 1].createAt).toLocaleDateString()
+    totalUsers.length > 0
+      ? new Date(
+          totalUsers[totalUsers.length - 1].createAt
+        ).toLocaleDateString()
       : "N/A";
 
   return (
@@ -185,15 +187,15 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Total Users Card */}
+        {/* Total totalUsers Card */}
         <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 border border-indigo-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-500 text-sm font-medium uppercase tracking-wide mb-2">
-                Total Users
+                Total totalUsers
               </p>
               <h2 className="text-5xl font-bold text-indigo-600">
-                {totalUsers.toLocaleString()}
+                {totalRecords.toLocaleString()}
               </h2>
             </div>
             <div className="bg-indigo-100 p-4 rounded-full">
@@ -248,7 +250,7 @@ export default function Home() {
               </div>
             </div>
             <p className="text-gray-500 text-sm font-medium mb-1">
-              Verified Users
+              Verified totalUsers
             </p>
             <p className="text-3xl font-bold text-gray-900">{verifiedUsers}</p>
           </div>

@@ -50,6 +50,20 @@ export const getAllUsersThunk = createAsyncThunk(
   }
 );
 
+export const getAllUsersPaginatedThunk = createAsyncThunk(
+  "auth/getAllUsersPaginated",
+  async ({ pageNumber, pageSize }, { rejectWithValue }) => {
+    try {
+      const response = await getAllUsers(pageNumber, pageSize);
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || error.message || "Failed to fetch users"
+      );
+    }
+  }
+);
+
 export const getUserThunk = createAsyncThunk(
   "user/getUser",
   async (body, { rejectWithValue }) => {

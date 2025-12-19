@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import { getUserThunk, updateUserThunk } from "../../features/user/authThunk";
+import {
+  getAllUsersThunk,
+  getUserThunk,
+  updateUserThunk,
+} from "../../features/user/authThunk";
 import { User, Mail, Lock, Save, X } from "lucide-react";
 import { resetUser } from "../../features/user/userSlice";
 
@@ -40,7 +44,9 @@ export default function UpdateUser() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await dispatch(updateUserThunk({ id, body: userData }));
+    await dispatch(updateUserThunk({ id, body: userData })).then(() =>
+      dispatch(getAllUsersThunk())
+    );
     navigate("/users");
   };
 
